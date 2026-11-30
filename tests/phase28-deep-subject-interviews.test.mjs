@@ -129,7 +129,7 @@ test("Advanced written and reasoning studios select subject-specific Challenge q
  for(const file of ["components/advanced-interview-experience.tsx","components/reasoning-interview-experience-v2.tsx"]){
   const source=read(file)
   assert.match(source,/subjectInterviewStarter/)
-  assert.match(source,/difficulty===?"Challenge"/)
+  assert.match(source,/difficulty\\s*===?\\s*"Challenge"/)
   assert.match(source,/subjectDeepChallengesForCourse\(course,\s*track\)/)
   assert.match(source,/subjectDeepChallengeForCourse\(course,\s*track,\s*seed\+1\)/)
  }
