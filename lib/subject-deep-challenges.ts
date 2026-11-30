@@ -65,7 +65,7 @@ export const deepSubjectChallenges:DeepSubjectChallenge[]=[
     prompt:"A student claims that for every positive integer N, there are integers a and b with a² - b² = N. Decide whether this is true. Find an exact classification of the possible N values, not just some examples.",
     probes:[
       "Factor the difference of squares. What restrictions does this put on the parity of the two factors?",
-      "Investigate N=6, N=9 and N=12 before trying to generalise.",
+      "Investigate N=6, N=9 and N=12 explicitly before trying to generalise the pattern.",
       "Can you construct a and b for every odd N? What about every multiple of four?",
       "What if a and b are required to be non-negative and distinct? Which cases still work?"
     ],
