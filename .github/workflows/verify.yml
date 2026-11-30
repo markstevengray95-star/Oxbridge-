@@ -5,6 +5,10 @@ on:
   push:
     branches: [main, feature/harder-authentic-question-bank-v2, integration/harder-authentic-current-main, feature/mobile-mode-navigation-cleanup, fix/non-admin-ai-access, feature/practice-tracking-dashboard, feature/digital-twin-written-defence-replay, feature/classroom-mockday-mistakes-deadlines, feature/phase-two-prep-upgrades, hardening/end-to-end-journey-integrity, production/e2e-rate-limit, production/security-billing-journeys, feature/personal-statement-analysis-v2]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -40,7 +44,7 @@ jobs:
         run: node tests/managed-school-logins.cjs
 
       - name: Mobile navigation regression checks
-        run: node tests/mobile-navigation.cjs
+        run: npm run test:navigation
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs

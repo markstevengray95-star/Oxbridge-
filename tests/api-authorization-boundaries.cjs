@@ -62,6 +62,40 @@ for (const rel of privileged) {
       continue
     }
 
+    if (rel === 'app/api/orbits-email/inbound/route.ts') {
+      // Inbound Resend webhooks are authenticated with a signed Svix envelope,
+      // not with a browser user session.
+      requireAll(text, [
+        'RESEND_WEBHOOK_SECRET',
+        'resend.webhooks.verify(',
+        'svix-id',
+        'svix-timestamp',
+        'svix-signature',
+        'SUPABASE_SERVICE_ROLE_KEY',
+      ], `${rel} signed webhook verification`)
+      continue
+    }
+
+    if (rel === 'app/api/navigation-access/route.ts') {
+      requireAll(text, [
+        'supabase.auth.getUser()',
+        'if(!error&&data.user)',
+        'loadStaffScope(admin,data.user.id)',
+      ], `${rel} verified user and staff scope`)
+      continue
+    }
+
+    if (rel === 'app/api/teacher/student-detail/route.ts') {
+      requireAll(text, [
+        'currentSchoolUserId()',
+        'loadStaffScope(admin,actorId)',
+        'authorizeSchoolStudentDetail(admin,scope,target)',
+        'fellow_school_student_access_audit',
+        'if(!authorized)return error',
+      ], `${rel} school-scoped transcript authorization and audit`)
+      continue
+    }
+
     if (rel.startsWith('app/api/admin/')) {
       requireContains(text, ['getAppAdminAccess', 'isConfiguredAdminEmail'], `${rel} admin authorization`)
       requireContains(text, ['getClaims(', 'requireAdmin'], `${rel} authenticated actor`)
@@ -93,7 +127,7 @@ const highRiskChecks = [
   ['app/api/school-targeted/route.ts', ['hasSchoolAccess(', 'cohort?.owner_user_id !== userId', 'target_user_id', '.eq("user_id", targetUserId)']],
   ['app/api/school/analytics/route.ts', ['getClaims(', '.eq("owner_user_id", userId)', 'School owner access required']],
   ['app/api/billing/webhook/route.ts', ['constructEvent', 'oxbridge_claim_stripe_webhook_event', 'oxbridge_fulfill_live_credit_pack', 'checkout.session.async_payment_succeeded']],
-  ['app/api/billing/checkout/route.ts', ['getClaims(', 'legalIdentityReady()', 'subscriptions.list({ customer: customerId, status: "all", limit: 1 })', 'trialDaysForTier(tier)', 'allow_promotion_codes: true']],
+  ['app/api/billing/checkout/route.ts', ['FREE_FULL_ACCESS', 'supabase.auth.getUser()', "form.get('purchase_authority')!=='confirmed'", "form.get('start_now')!=='confirmed'", "supabase.functions.invoke('orbits-billing'", "url.protocol!=='https:'||url.hostname!=='checkout.stripe.com'"]],
   ['app/api/billing/addon-checkout/route.ts', ['getClaims(']],
   ['app/api/billing/portal/route.ts', ['getClaims(']],
   ['app/api/billing/school-seats/route.ts', ['getClaims(']],
