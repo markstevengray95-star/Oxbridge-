@@ -23,6 +23,7 @@ import {
   panelInterviewer,
 } from "@/lib/interview-depth-features"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
+import { deepSubjectChallenges } from "@/lib/subject-deep-challenges"
 import { subjectPathwayBrief, subjectInterviewPathway, subjectPathwayProbes } from "@/lib/subject-interview-pathways"
 import { mockStageInstruction, mockInterviewStage } from "@/lib/full-mock-interview"
 import { validatedEvidenceContext, evidenceFollowUpProbes, evidenceQuestionProbes, type EvidenceSelection } from "@/lib/interview-evidence-challenges"
@@ -121,7 +122,7 @@ function normaliseQuestion(text: string) {
 }
 
 function allInterviewQuestions() {
-  return [...realisticInterviewQuestions, ...interviewQuestions]
+  return [...deepSubjectChallenges,...realisticInterviewQuestions, ...interviewQuestions]
 }
 
 function canonicalQuestionFor(question: string | undefined, questionId?: string) {
