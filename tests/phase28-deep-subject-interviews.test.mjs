@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {
  deepSubjectChallenges,subjectDeepChallengesForCourse,
- subjectDeepChallengeForCourse,deepSubjectProbeGuide,
+ subjectDeepChallengeForCourse,deepSubjectProbeGuide,deepSubjectQuestionText,
 } from "../lib/subject-deep-challenges.ts"
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8")
@@ -116,6 +116,18 @@ test("Live interviewer gets staged probes but never receives a model answer in t
  assert.ok(!guide.includes(q.examinerChecks[0]))
 })
 
+test("Students receive the complete scenario without the private answer guide",()=>{
+ const medicine=subjectDeepChallengeForCourse("Medicine","life",0)
+ const rendered=deepSubjectQuestionText(medicine)
+ assert.ok(rendered.startsWith("Context: "))
+ assert.ok(rendered.includes(medicine.stimulus))
+ assert.ok(rendered.includes(medicine.prompt))
+ assert.ok(!rendered.includes(medicine.strongAnswer))
+ assert.ok(!rendered.includes(medicine.examinerChecks[0]))
+ const maths=subjectDeepChallengeForCourse("Mathematics","maths",0)
+ assert.equal(deepSubjectQuestionText(maths),maths.prompt)
+})
+
 test("Question IDs are registered for canonical difficulty and references in both interview APIs",()=>{
  for(const route of ["app/api/reasoning-interview-turn/route.ts","app/api/interview-turn/route.ts"]){
   const code=read(route)
@@ -132,6 +144,10 @@ test("Advanced written and reasoning studios select subject-specific Challenge q
   assert.match(source,/difficulty\s*===?\s*"Challenge"/)
   assert.match(source,/subjectDeepChallengesForCourse\(course,\s*track\)/)
   assert.match(source,/subjectDeepChallengeForCourse\(course,\s*track,\s*seed\+1\)/)
+  if(file.includes("reasoning-interview")){
+   assert.match(source,/deepSubjectQuestionText\(base\)/)
+   assert.match(source,/deepSubjectQuestionText\(secondaryProblem\)/)
+  }
  }
 })
 
@@ -139,6 +155,7 @@ test("Long voice mocks get a course-specific second problem and staged follow-up
  const source=read("app/gemini-live-next/page.tsx")
  assert.match(source,/subjectDeepChallengeForCourse\(course,track\)/)
  assert.match(source,/deepSubjectProbeGuide\(secondDeepProblem\)/)
+ assert.match(source,/deepSubjectQuestionText\(secondProblem\)/)
  assert.match(source,/second-problem/)
  assert.match(source,/do not supply|without supplying the solution/i)
 })
