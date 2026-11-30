@@ -32,7 +32,7 @@ test("Quick starts coexist with custom and advanced formats",()=>{
  assert.match(source,/interviewQuickStarts\.map/)
  assert.match(source,/interviewQuickStartUrl\(preset\.id,options\.course\)/)
  assert.match(source,/Advanced formats: panel and timed mocks/)
- assert.match(source,/defaultOpen=\{initialMode==="mock"\|\|initialMode==="panel"\}/)
+ assert.match(source,/open=\{initialMode==="mock"\|\|initialMode==="panel"\}/)
  assert.match(source,/href="\/interview-insights"/)
  assert.match(source,/href="\/interview-academy"/)
  assert.match(source,/Continue to interview/)
