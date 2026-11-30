@@ -23,3 +23,18 @@ export function readInterviewLaunch(search:string,tracks:readonly {id:string;cou
  const mock=launchDurations.find(x=>String(x)===params.get("mock"))
  return {course:track?course:null,track:track?.id??null,difficulty,style,mock,panel:params.get("panel")==="1"}
 }
+
+/** Clear starting points; each uses the existing interview engine and stored-history flow. */
+export const interviewQuickStarts=[
+ {id:"warmup",label:"10-minute written warm-up",detail:"Reason through an unfamiliar problem with follow-up questions.",engine:"written",duration:10},
+ {id:"voice",label:"10-minute voice practice",detail:"Speak your thinking aloud with a live interviewer. Microphone needed.",engine:"voice",duration:10},
+ {id:"mock",label:"25-minute timed mock",detail:"A longer written interview with a realistic progression.",engine:"written",duration:25},
+] as const
+export type InterviewQuickStartId=typeof interviewQuickStarts[number]["id"]
+export function interviewQuickStartUrl(id:InterviewQuickStartId,course:string){
+ const preset=interviewQuickStarts.find(item=>item.id===id)??interviewQuickStarts[0]
+ return interviewLaunchUrl({
+  mode:"mock",engine:preset.engine,course,duration:preset.duration,
+  difficulty:"Stretch",style:"balanced",
+ })
+}
