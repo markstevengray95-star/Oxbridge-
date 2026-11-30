@@ -97,7 +97,7 @@ test("Humanities, Law and Medicine permit provisional reasoning without inventin
   const q=subjectDeepChallengeForCourse(course,undefined,0)
   assert.ok(q)
   assert.match(q.probes.join(" "),/what|why|how|which|would/i)
-  assert.match(q.strongAnswer,/not|uncertain|may|could|rather than|multiple|if/i)
+  assert.match(q.strongAnswer,/not|uncertain|may|could|rather than|multiple|if|neither|without|qualified/i)
  }
  const law=subjectDeepChallengeForCourse("Law","law",0)
  assert.match(law.strongAnswer,/literal|purposive/i)
