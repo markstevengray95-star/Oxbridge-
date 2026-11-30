@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
 async function expectAuthenticatedShell(page) {
-  await expect(page.getByRole("link", { name: "Fellow" }).first()).toBeVisible()
-  await expect(page.getByRole("link", { name: "Tutor" }).first()).toBeVisible()
+  await expect(page.getByRole("link", { name: /FELLOW/i }).first()).toBeVisible()
+  await expect(page.getByRole("link", { name: /^(My )?Tutor$/i }).first()).toBeVisible()
   await expect(page.getByLabel("Email")).toHaveCount(0)
 }
 
@@ -143,9 +143,10 @@ test.describe("authenticated CI practice smoke", () => {
 
     await page.goto("/interviews")
     await expectProtectedAccess(page, "/interviews")
-    await expect(page.getByRole("heading", { name: /choose one interview/i })).toBeVisible()
-    await expect(page.getByRole("link", { name: /formal interview room/i })).toBeVisible()
-    await expect(page.getByRole("link", { name: /gemini live voice/i })).toBeVisible()
+    await expect(page.getByRole("heading", { name: /start an academic interview/i })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /written academic interview/i })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /live voice interview/i })).toBeVisible()
+    await expect(page.getByRole("link", { name: /continue to interview/i })).toBeVisible()
 
     await page.goto("/essay-tutor")
     await expectProtectedAccess(page, "/essay-tutor")
@@ -173,13 +174,11 @@ test.describe("authenticated CI practice smoke", () => {
     await page.goto("/full-papers")
     await expectProtectedAccess(page, "/full-papers")
 
-    // Stop at the middleware boundary. The disposable CI session is deliberately not a
-    // real Supabase session, so following the redirect into the server-rendered plan page
-    // would test the CI harness rather than the production School gate.
-    const schoolGate = await context.request.get("/school-dashboard", { maxRedirects: 0 })
-    expect([307, 308]).toContain(schoolGate.status())
-    const schoolLocation = schoolGate.headers().location || ""
-    expect(schoolLocation).toMatch(/\/premium\?.*required=school/)
+    // Free access intentionally exposes the school page shell. The School API
+    // must still reject this synthetic session, which is not a Supabase identity.
+    const schoolGate = await context.request.get("/api/school")
+    expect(schoolGate.status()).toBe(401)
+    expect((await schoolGate.json()).error).toMatch(/sign in required/i)
 
     const adminGate = await context.request.get("/admin", { maxRedirects: 0 })
     expect([307, 308]).toContain(adminGate.status())
