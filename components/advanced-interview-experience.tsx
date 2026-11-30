@@ -21,6 +21,7 @@ import { markTypedInterviewTranscript, type InterviewMarkingResult } from "@/lib
 import type { InterviewMoveKind, InterviewReveal, InterviewWhiteboardTask } from "@/lib/interview-questioning-engine"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
 import { subjectInterviewStarter, subjectInterviewPathway } from "@/lib/subject-interview-pathways"
+import { subjectDeepChallengesForCourse,subjectDeepChallengeForCourse } from "@/lib/subject-deep-challenges"
 import { mockDurations, mockInterviewFormat, mockInterviewStage, mockStageInstruction, mockCompletionReport, type MockDuration, type MockStageId } from "@/lib/full-mock-interview"
 import type { InterviewSessionMemory } from "@/lib/interview-session-memory"
 import { tracks, type TrackId } from "@/lib/oxbridge-data"
@@ -164,13 +165,16 @@ export function AdvancedInterviewExperience({ variant }: { variant: Variant }) {
 
   const questionsForTrack = useMemo(() => {
     const exact = realisticInterviewQuestions.filter(item => item.track === track && item.difficulty === difficulty)
-    return exact.length ? exact : realisticInterviewQuestions.filter(item => item.track === track)
-  }, [track, difficulty])
+    const base = exact.length ? exact : realisticInterviewQuestions.filter(item => item.track === track)
+    return difficulty === "Challenge" ? [...subjectDeepChallengesForCourse(course,track),...base] : base
+  }, [track, course, difficulty])
 
   const subjectStarter = useMemo(() => subjectInterviewStarter(course, track, difficulty), [course, track, difficulty])
   const pathway = useMemo(() => subjectInterviewPathway(course, track), [course, track])
   const base = subjectFocused && seed % 2 === 0 ? subjectStarter : questionsForTrack[Math.floor(seed / 2) % Math.max(1, questionsForTrack.length)]
   const secondaryProblem = useMemo(() => {
+    const advanced = subjectDeepChallengeForCourse(course,track,seed+1)
+    if(advanced && advanced.prompt!==base?.prompt)return advanced
     const candidates = realisticInterviewQuestions.filter(item => item.track === track && item.prompt !== base?.prompt)
     return candidates[(seed+2)%Math.max(1,candidates.length)] || subjectInterviewStarter(course, track, "Challenge")
   }, [track,course,seed,base?.prompt])
