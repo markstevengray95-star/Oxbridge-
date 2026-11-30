@@ -3,6 +3,7 @@ import { STUDENT_AI_SAFETY_POLICY } from "@/lib/ai/student-safety"
 import { getGeminiApiKeyCandidates } from "@/lib/gemini/api-key"
 import { buildInterviewEvidenceProfile, type EvidenceDimensionKey, type InterviewEvidenceProfile } from "@/lib/interview-evidence-rubric"
 import { markTypedInterviewTranscript, type InterviewMarkingTurn } from "@/lib/interview-marking"
+import { calibratedConfidence, findCandidateQuote, groundedScoreAdjustment } from "@/lib/interview-adjudication-calibration"
 
 export const runtime = "nodejs"
 
@@ -159,15 +160,9 @@ function markerAgreement(a: CloudMarker | null, b: CloudMarker | null) {
     const bv = right.get(key)?.score
     if (typeof av === "number" && typeof bv === "number") differences.push(Math.abs(av - bv))
   }
-  if (!differences.length) return 0
+  if (differences.length < 6) return null
   const meanDifference = differences.reduce((sum, value) => sum + value, 0) / differences.length
   return Math.max(0, Math.min(100, Math.round(100 - meanDifference * 25)))
-}
-
-function quoteExists(transcript: string, quote: string | undefined) {
-  const candidate = clean(quote, 220).toLowerCase()
-  if (candidate.length < 5) return false
-  return transcript.toLowerCase().includes(candidate)
 }
 
 function adjudicatorPrompt(input: {
@@ -191,7 +186,7 @@ function adjudicatorPrompt(input: {
   ].join("\n\n")
 }
 
-function applyAdjudication(localProfile: InterviewEvidenceProfile, adjudication: CloudAdjudication | null, transcript: string) {
+function applyAdjudication(localProfile: InterviewEvidenceProfile, adjudication: CloudAdjudication | null, turns: InterviewMarkingTurn[]) {
   if (!adjudication) return localProfile
   const cloud = new Map<EvidenceDimensionKey, CloudDimension>()
   for (const item of adjudication.dimensions ?? []) {
@@ -204,12 +199,10 @@ function applyAdjudication(localProfile: InterviewEvidenceProfile, adjudication:
   const dimensions = localProfile.dimensions.map(local => {
     const judged = cloud.get(local.key)
     if (!judged || typeof judged.score !== "number") return local
-    const min = Math.max(0, local.score - 1)
-    const max = Math.min(4, local.score + 1)
-    const score = Math.max(min, Math.min(max, judged.score))
-    const evidenceQuote = quoteExists(transcript, judged.evidenceQuote) ? clean(judged.evidenceQuote, 220) : ""
-    const evidence = evidenceQuote
-      ? [{ turnIndex: -1, quote: evidenceQuote, reason: clean(judged.reason, 320) || "Final adjudicator selected this exact transcript evidence." }, ...local.evidence].slice(0, 2)
+    const quote = findCandidateQuote(turns, judged.evidenceQuote)
+    const score = groundedScoreAdjustment({ localScore: local.score, proposedScore: judged.score, evidence: quote, reason: judged.reason })
+    const evidence = quote
+      ? [{ turnIndex: quote.turnIndex, quote: quote.quote, reason: clean(judged.reason, 320) || "Verbatim candidate evidence, subject to academic review." }, ...local.evidence].slice(0, 2)
       : local.evidence
     const descriptor = score >= 4 ? "Consistent evidence across the transcript" : score === 3 ? "Clear evidence, with room for greater consistency" : score === 2 ? "Some evidence, but it is not yet dependable" : score === 1 ? "Limited evidence in this session" : "Not enough observable evidence in this session"
     return { ...local, score, descriptor, evidence }
@@ -279,11 +272,15 @@ export async function POST(request: Request) {
     }
   }
 
-  const finalProfile = applyAdjudication(localProfile, adjudicated, transcript)
+  const finalProfile = applyAdjudication(localProfile, adjudicated, turns)
   const agreement = markerAgreement(markerA, markerB)
-  const priorities = (adjudicated?.priorities ?? []).map(item => clean(item, 300)).filter(Boolean).slice(0, 3)
+  const groundedChanges = finalProfile.dimensions.filter((item, index) => item.score !== localProfile.dimensions[index].score).length
   const fallbackPriorities = finalProfile.dimensions.slice().sort((a, b) => a.score - b.score).slice(0, 3).map(item => item.nextAction)
-  const confidence = typeof adjudicated?.confidence === "number" ? Math.max(0, Math.min(100, Math.round(adjudicated.confidence))) : Math.round((Number(markerA.confidence ?? 60) + Number(markerB.confidence ?? 60)) / 2)
+  const priorities = groundedChanges
+    ? (adjudicated?.priorities ?? []).filter(item => typeof item === "string").map(item => clean(item, 300)).filter(Boolean).slice(0, 3)
+    : []
+  const reportedConfidence = typeof adjudicated?.confidence === "number" ? adjudicated.confidence : Math.round((Number(markerA.confidence ?? 60) + Number(markerB.confidence ?? 60)) / 2)
+  const confidence = calibratedConfidence(reportedConfidence, localProfile.confidence)
 
   return NextResponse.json({
     baseline,
@@ -292,8 +289,9 @@ export async function POST(request: Request) {
       provider: adjudicated ? "two-marker-plus-adjudicator" : "two-marker-no-adjudicator",
       markerAgreement: agreement,
       confidence,
+      groundedChanges,
       priorities: priorities.length ? priorities : fallbackPriorities,
-      summary: clean(adjudicated?.summary, 600) || "Two independent markers were compared against the deterministic transcript rubric. Scores are practice evidence only.",
+      summary: (clean(adjudicated?.summary, 450) || "Two independent markers were compared against the deterministic transcript rubric.") + " Any adjusted score requires a verbatim candidate quotation and written rationale; this is formative feedback, not verified subject marking.",
       markerA: { confidence: markerA.confidence, summary: clean(markerA.summary, 400) },
       markerB: { confidence: markerB.confidence, summary: clean(markerB.summary, 400) },
     },
