@@ -47,6 +47,8 @@ jobs:
         run: npm run test:navigation
       - name: Phase 26 interview start and route preservation checks
         run: npm run test:interview-start
+      - name: Phase 27 transcript evidence calibration and marking checks
+        run: npm run test:marking-calibration
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs
