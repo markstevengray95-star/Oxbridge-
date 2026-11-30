@@ -43,7 +43,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { tracks, type TrackId } from "@/lib/oxbridge-data"
 import { subjectInterviewPathway, subjectInterviewStarter } from "@/lib/subject-interview-pathways"
-import { subjectDeepChallengeForCourse,deepSubjectProbeGuide } from "@/lib/subject-deep-challenges"
+import { subjectDeepChallengeForCourse,deepSubjectProbeGuide,deepSubjectQuestionText } from "@/lib/subject-deep-challenges"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
 import { mockDurations, mockInterviewFormat, mockInterviewStage, mockCompletionReport, type MockDuration, type MockStageId } from "@/lib/full-mock-interview"
 import { InterviewEvidencePanel } from "@/components/interview-evidence-panel"
@@ -345,7 +345,7 @@ export default function GeminiLiveNextPage() {
   function startSecondProblem() {
     const ws = wsRef.current
     if (!mockStatus || mockStatus.stage.id !== "second-problem" || secondProblemSent || !ws || ws.readyState !== WebSocket.OPEN) return
-    const question = secondProblem?.prompt || subjectInterviewStarter(course, track, "Challenge").prompt
+    const question = secondProblem ? deepSubjectQuestionText(secondProblem) : subjectInterviewStarter(course, track, "Challenge").prompt
     ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text:
       "The interview has moved to the second academic problem. This is a facilitator instruction, not the candidate answer. Ask this new course-relevant problem, without supplying the solution: " + question + (secondDeepProblem ? "\n" + deepSubjectProbeGuide(secondDeepProblem) : "")
     }] }], turnComplete: true } }))
