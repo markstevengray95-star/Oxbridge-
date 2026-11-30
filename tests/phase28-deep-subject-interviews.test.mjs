@@ -138,7 +138,7 @@ test("Advanced written and reasoning studios select subject-specific Challenge q
 test("Long voice mocks get a course-specific second problem and staged follow-ups",()=>{
  const source=read("app/gemini-live-next/page.tsx")
  assert.match(source,/subjectDeepChallengeForCourse\(course,track\)/)
- assert.match(source,/deepSubjectProbeGuide\(secondProblem\)/)
+ assert.match(source,/deepSubjectProbeGuide\(secondDeepProblem\)/)
  assert.match(source,/second-problem/)
  assert.match(source,/do not supply|without supplying the solution/i)
 })
