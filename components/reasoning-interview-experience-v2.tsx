@@ -92,7 +92,8 @@ export function ReasoningInterviewExperienceV2(){
   const questions=useMemo(()=>{const exact=realisticInterviewQuestions.filter(item=>item.track===track&&item.difficulty===difficulty);const base=exact.length?exact:realisticInterviewQuestions.filter(item=>item.track===track);return difficulty==="Challenge"?[...subjectDeepChallengesForCourse(course,track),...base]:base},[track,course,difficulty])
   const pathway=useMemo(()=>subjectInterviewPathway(course,track),[course,track])
   const subjectStarter=useMemo(()=>subjectInterviewStarter(course,track,difficulty),[course,track,difficulty])
-  const base=subjectFocused&&seed%2===0?subjectStarter:questions[Math.floor(seed/2)%Math.max(1,questions.length)]
+  const ordinaryQuestions=questions.filter(item=>!item.id.startsWith("deep28-"))
+  const base=subjectFocused&&seed%2===0?(difficulty==="Challenge"?subjectDeepChallengeForCourse(course,track,Math.floor(seed/2))??subjectStarter:subjectStarter):(ordinaryQuestions[Math.floor(seed/2)%Math.max(1,ordinaryQuestions.length)]??subjectStarter)
   const subjectOpenEnded=subjectFocused&&seed%2===0&&pathway.isOpenEnded
   const evidenceChallenge=evidenceEnabled?evidenceChallengeForCourse(course,track):null
   const secondaryProblem=useMemo(()=>{const deeper=subjectDeepChallengeForCourse(course,track,seed+1);if(deeper&&deeper.prompt!==base?.prompt)return deeper;const list=realisticInterviewQuestions.filter(q=>q.track===track&&q.prompt!==base?.prompt);return list[(seed+2)%Math.max(1,list.length)]||subjectInterviewStarter(course,track,"Challenge")},[track,course,seed,base?.prompt])
