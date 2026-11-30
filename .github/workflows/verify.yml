@@ -49,6 +49,8 @@ jobs:
         run: npm run test:interview-start
       - name: Phase 27 transcript evidence calibration and marking checks
         run: npm run test:marking-calibration
+      - name: Phase 28 academic subject depth and consistency checks
+        run: npm run test:deep-subject-interviews
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs

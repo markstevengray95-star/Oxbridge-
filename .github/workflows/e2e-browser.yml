@@ -6,7 +6,7 @@ on:
     branches: [main, production/e2e-rate-limit, production/ci-auth-e2e]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-browser-v2
   cancel-in-progress: true
 
 permissions:
