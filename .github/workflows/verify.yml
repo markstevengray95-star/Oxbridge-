@@ -40,7 +40,7 @@ jobs:
         run: node tests/managed-school-logins.cjs
 
       - name: Mobile navigation regression checks
-        run: node tests/mobile-navigation.cjs
+        run: npm run test:navigation
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs
