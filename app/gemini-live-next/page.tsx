@@ -43,6 +43,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { tracks, type TrackId } from "@/lib/oxbridge-data"
 import { subjectInterviewPathway, subjectInterviewStarter } from "@/lib/subject-interview-pathways"
+import { subjectDeepChallengeForCourse,deepSubjectProbeGuide } from "@/lib/subject-deep-challenges"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
 import { mockDurations, mockInterviewFormat, mockInterviewStage, mockCompletionReport, type MockDuration, type MockStageId } from "@/lib/full-mock-interview"
 import { InterviewEvidencePanel } from "@/components/interview-evidence-panel"
@@ -327,7 +328,7 @@ export default function GeminiLiveNextPage() {
   const candidateTurnCount = turns.filter(turn => turn.role === "candidate").length
   const academicResponseCount = turns.filter(turn => turn.role === "candidate" && isAcademicStageResponse(turn.text)).length
   const mockStatus = mockDuration ? mockInterviewStage({minutes:mockDuration,elapsedSeconds:seconds,candidateAnswers:academicResponseCount,previousStageIndex:mockStageIndex,holdStage:true}):null
-  const secondProblem = realisticInterviewQuestions.find(item=>item.track===track && item.prompt!==subjectInterviewStarter(course,track).prompt)
+  const secondProblem = subjectDeepChallengeForCourse(course,track) ?? realisticInterviewQuestions.find(item=>item.track===track && item.prompt!==subjectInterviewStarter(course,track).prompt)
   const coursePathway = subjectInterviewPathway(course, track)
 
   useEffect(() => {
@@ -345,7 +346,7 @@ export default function GeminiLiveNextPage() {
     if (!mockStatus || mockStatus.stage.id !== "second-problem" || secondProblemSent || !ws || ws.readyState !== WebSocket.OPEN) return
     const question = secondProblem?.prompt || subjectInterviewStarter(course, track, "Challenge").prompt
     ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text:
-      "The interview has moved to the second academic problem. This is a facilitator instruction, not the candidate answer. Ask this new course-relevant problem, without supplying the solution: " + question
+      "The interview has moved to the second academic problem. This is a facilitator instruction, not the candidate answer. Ask this new course-relevant problem, without supplying the solution: " + question + (secondProblem && "examinerChecks" in secondProblem ? "\n" + deepSubjectProbeGuide(secondProblem) : "")
     }] }], turnComplete: true } }))
     setSecondProblemSent(true)
     addTurn("system", "Second academic problem introduced: " + question)
