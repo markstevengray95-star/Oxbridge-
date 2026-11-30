@@ -151,6 +151,14 @@ test("Advanced written and reasoning studios select subject-specific Challenge q
  }
 })
 
+test("Timed formal mocks display the stimulus for the active problem, not the original question",()=>{
+ const source=read("components/advanced-interview-experience.tsx")
+ assert.match(source,/stimulus:.*activeProblem\.stimulus/)
+ assert.match(source,/activeProblem\?\.stimulus/)
+ assert.match(source,/\{activeProblem\.stimulus\}/)
+ assert.doesNotMatch(source,/\{base\.stimulus\}/)
+})
+
 test("Long voice mocks get a course-specific second problem and staged follow-ups",()=>{
  const source=read("app/gemini-live-next/page.tsx")
  assert.match(source,/subjectDeepChallengeForCourse\(course,track\)/)
