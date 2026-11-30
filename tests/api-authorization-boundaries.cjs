@@ -62,6 +62,40 @@ for (const rel of privileged) {
       continue
     }
 
+    if (rel === 'app/api/orbits-email/inbound/route.ts') {
+      // Inbound Resend webhooks are authenticated with a signed Svix envelope,
+      // not with a browser user session.
+      requireAll(text, [
+        'RESEND_WEBHOOK_SECRET',
+        'resend.webhooks.verify(',
+        'svix-id',
+        'svix-timestamp',
+        'svix-signature',
+        'SUPABASE_SERVICE_ROLE_KEY',
+      ], `${rel} signed webhook verification`)
+      continue
+    }
+
+    if (rel === 'app/api/navigation-access/route.ts') {
+      requireAll(text, [
+        'supabase.auth.getUser()',
+        'if(!error&&data.user)',
+        'loadStaffScope(admin,data.user.id)',
+      ], `${rel} verified user and staff scope`)
+      continue
+    }
+
+    if (rel === 'app/api/teacher/student-detail/route.ts') {
+      requireAll(text, [
+        'currentSchoolUserId()',
+        'loadStaffScope(admin,actorId)',
+        'authorizeSchoolStudentDetail(admin,scope,target)',
+        'fellow_school_student_access_audit',
+        'if(!authorized)return error',
+      ], `${rel} school-scoped transcript authorization and audit`)
+      continue
+    }
+
     if (rel.startsWith('app/api/admin/')) {
       requireContains(text, ['getAppAdminAccess', 'isConfiguredAdminEmail'], `${rel} admin authorization`)
       requireContains(text, ['getClaims(', 'requireAdmin'], `${rel} authenticated actor`)
