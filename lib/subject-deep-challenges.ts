@@ -201,3 +201,9 @@ export function deepSubjectProbeGuide(question:DeepSubjectChallenge):string{
   ...question.probes.map((probe,index)=>String(index+1)+". "+probe)
  ].join("\n")
 }
+
+/** Supply the full invented scenario to candidates; keep internal model answers private. */
+export function deepSubjectQuestionText(question:Pick<InterviewQuestion,"prompt"|"stimulus">):string{
+ const context=(question.stimulus??"").trim()
+ return context ? "Context: "+context+"\n\n"+question.prompt.trim() : question.prompt.trim()
+}
