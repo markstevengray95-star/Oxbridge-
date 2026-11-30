@@ -26,6 +26,7 @@ import { markTypedInterviewTranscript, type InterviewMarkingResult, type Intervi
 import type { InterviewTreeNode, InterviewTreeNodeId } from "@/lib/interview-question-tree"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
 import { subjectInterviewStarter, subjectInterviewPathway, subjectPathwayProbe } from "@/lib/subject-interview-pathways"
+import { subjectDeepChallengesForCourse,subjectDeepChallengeForCourse } from "@/lib/subject-deep-challenges"
 import { mockDurations, mockInterviewFormat, mockInterviewStage, mockCompletionReport, type MockDuration, type MockStageId } from "@/lib/full-mock-interview"
 import { PROGRESS_KEY } from "@/lib/personal-tutor"
 import { tracks, type TrackId } from "@/lib/oxbridge-data"
@@ -88,13 +89,13 @@ export function ReasoningInterviewExperienceV2(){
   const[feedbackReport,setFeedbackReport]=useState<EvidenceLinkedFeedback|null>(null)
 
   const courses=tracks.find(item=>item.id===track)?.courses??[course]
-  const questions=useMemo(()=>{const exact=realisticInterviewQuestions.filter(item=>item.track===track&&item.difficulty===difficulty);return exact.length?exact:realisticInterviewQuestions.filter(item=>item.track===track)},[track,difficulty])
+  const questions=useMemo(()=>{const exact=realisticInterviewQuestions.filter(item=>item.track===track&&item.difficulty===difficulty);const base=exact.length?exact:realisticInterviewQuestions.filter(item=>item.track===track);return difficulty==="Challenge"?[...subjectDeepChallengesForCourse(course,track),...base]:base},[track,course,difficulty])
   const pathway=useMemo(()=>subjectInterviewPathway(course,track),[course,track])
   const subjectStarter=useMemo(()=>subjectInterviewStarter(course,track,difficulty),[course,track,difficulty])
   const base=subjectFocused&&seed%2===0?subjectStarter:questions[Math.floor(seed/2)%Math.max(1,questions.length)]
   const subjectOpenEnded=subjectFocused&&seed%2===0&&pathway.isOpenEnded
   const evidenceChallenge=evidenceEnabled?evidenceChallengeForCourse(course,track):null
-  const secondaryProblem=useMemo(()=>{const list=realisticInterviewQuestions.filter(q=>q.track===track&&q.prompt!==base?.prompt);return list[(seed+2)%Math.max(1,list.length)]||subjectInterviewStarter(course,track,"Challenge")},[track,course,seed,base?.prompt])
+  const secondaryProblem=useMemo(()=>{const deeper=subjectDeepChallengeForCourse(course,track,seed+1);if(deeper&&deeper.prompt!==base?.prompt)return deeper;const list=realisticInterviewQuestions.filter(q=>q.track===track&&q.prompt!==base?.prompt);return list[(seed+2)%Math.max(1,list.length)]||subjectInterviewStarter(course,track,"Challenge")},[track,course,seed,base?.prompt])
   const activeProblem=mockDuration&&mockVisited.includes("second-problem")?secondaryProblem:base
   const candidateCount=turns.filter(turn=>turn.role==="candidate").length
   const mockStatus=mockDuration?mockInterviewStage({minutes:mockDuration,elapsedSeconds:mockElapsed,candidateAnswers:candidateCount,previousStageIndex:mockStageIndex}):null
