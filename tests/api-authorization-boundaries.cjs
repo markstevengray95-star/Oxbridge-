@@ -127,7 +127,7 @@ const highRiskChecks = [
   ['app/api/school-targeted/route.ts', ['hasSchoolAccess(', 'cohort?.owner_user_id !== userId', 'target_user_id', '.eq("user_id", targetUserId)']],
   ['app/api/school/analytics/route.ts', ['getClaims(', '.eq("owner_user_id", userId)', 'School owner access required']],
   ['app/api/billing/webhook/route.ts', ['constructEvent', 'oxbridge_claim_stripe_webhook_event', 'oxbridge_fulfill_live_credit_pack', 'checkout.session.async_payment_succeeded']],
-  ['app/api/billing/checkout/route.ts', ['getClaims(', 'legalIdentityReady()', 'subscriptions.list({ customer: customerId, status: "all", limit: 1 })', 'trialDaysForTier(tier)', 'allow_promotion_codes: true']],
+  ['app/api/billing/checkout/route.ts', ['FREE_FULL_ACCESS', 'supabase.auth.getUser()', "form.get('purchase_authority')!=='confirmed'", "form.get('start_now')!=='confirmed'", "supabase.functions.invoke('orbits-billing'", "url.protocol!=='https:'||url.hostname!=='checkout.stripe.com'"]],
   ['app/api/billing/addon-checkout/route.ts', ['getClaims(']],
   ['app/api/billing/portal/route.ts', ['getClaims(']],
   ['app/api/billing/school-seats/route.ts', ['getClaims(']],
