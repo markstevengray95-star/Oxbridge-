@@ -4,7 +4,7 @@
  * official university assessment content or clinical/legal advice.
  */
 import type {InterviewQuestion,TrackId} from "@/lib/oxbridge-data"
-import {subjectInterviewPathway,type SubjectPathwayId} from "@/lib/subject-interview-pathways"
+import {subjectInterviewPathway,type SubjectPathwayId} from "./subject-interview-pathways.ts"
 
 export type DeepSubjectChallenge=InterviewQuestion & {
   pathway:SubjectPathwayId
