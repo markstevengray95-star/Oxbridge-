@@ -328,7 +328,8 @@ export default function GeminiLiveNextPage() {
   const candidateTurnCount = turns.filter(turn => turn.role === "candidate").length
   const academicResponseCount = turns.filter(turn => turn.role === "candidate" && isAcademicStageResponse(turn.text)).length
   const mockStatus = mockDuration ? mockInterviewStage({minutes:mockDuration,elapsedSeconds:seconds,candidateAnswers:academicResponseCount,previousStageIndex:mockStageIndex,holdStage:true}):null
-  const secondProblem = subjectDeepChallengeForCourse(course,track) ?? realisticInterviewQuestions.find(item=>item.track===track && item.prompt!==subjectInterviewStarter(course,track).prompt)
+  const secondDeepProblem = subjectDeepChallengeForCourse(course,track)
+  const secondProblem = secondDeepProblem ?? realisticInterviewQuestions.find(item=>item.track===track && item.prompt!==subjectInterviewStarter(course,track).prompt)
   const coursePathway = subjectInterviewPathway(course, track)
 
   useEffect(() => {
@@ -346,7 +347,7 @@ export default function GeminiLiveNextPage() {
     if (!mockStatus || mockStatus.stage.id !== "second-problem" || secondProblemSent || !ws || ws.readyState !== WebSocket.OPEN) return
     const question = secondProblem?.prompt || subjectInterviewStarter(course, track, "Challenge").prompt
     ws.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text:
-      "The interview has moved to the second academic problem. This is a facilitator instruction, not the candidate answer. Ask this new course-relevant problem, without supplying the solution: " + question + (secondProblem && "examinerChecks" in secondProblem ? "\n" + deepSubjectProbeGuide(secondProblem) : "")
+      "The interview has moved to the second academic problem. This is a facilitator instruction, not the candidate answer. Ask this new course-relevant problem, without supplying the solution: " + question + (secondDeepProblem ? "\n" + deepSubjectProbeGuide(secondDeepProblem) : "")
     }] }], turnComplete: true } }))
     setSecondProblemSent(true)
     addTurn("system", "Second academic problem introduced: " + question)
