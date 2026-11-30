@@ -8,6 +8,7 @@ import { selectInterviewerIntervention, type InterviewInterventionKind } from "@
 import { selectInterviewTreeNode, type InterviewTreeNodeId } from "@/lib/interview-question-tree"
 import { getGeminiApiKeyCandidates } from "@/lib/gemini/api-key"
 import { realisticInterviewQuestions } from "@/lib/realistic-interview-bank"
+import { deepSubjectChallenges } from "@/lib/subject-deep-challenges"
 import { subjectPathwayBrief, subjectInterviewPathway, subjectPathwayProbes } from "@/lib/subject-interview-pathways"
 import { mockInterviewStage, mockStageInstruction } from "@/lib/full-mock-interview"
 import { validatedEvidenceContext, evidenceFollowUpProbes, evidenceQuestionProbes, type EvidenceSelection } from "@/lib/interview-evidence-challenges"
@@ -51,7 +52,7 @@ function clean(text: unknown, max = 4000) {
 }
 
 function canonicalQuestion(questionId?: string, prompt?: string) {
-  const bank = [...realisticInterviewQuestions, ...interviewQuestions]
+  const bank = [...deepSubjectChallenges,...realisticInterviewQuestions, ...interviewQuestions]
   if (questionId) {
     const byId = bank.find(item => item.id === questionId)
     if (byId) return byId
