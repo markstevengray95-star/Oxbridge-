@@ -171,7 +171,10 @@ export function AdvancedInterviewExperience({ variant }: { variant: Variant }) {
 
   const subjectStarter = useMemo(() => subjectInterviewStarter(course, track, difficulty), [course, track, difficulty])
   const pathway = useMemo(() => subjectInterviewPathway(course, track), [course, track])
-  const base = subjectFocused && seed % 2 === 0 ? subjectStarter : questionsForTrack[Math.floor(seed / 2) % Math.max(1, questionsForTrack.length)]
+  const ordinaryQuestions = questionsForTrack.filter(item => !item.id.startsWith("deep28-"))
+  const base = subjectFocused && seed % 2 === 0
+    ? (difficulty === "Challenge" ? subjectDeepChallengeForCourse(course, track, Math.floor(seed / 2)) ?? subjectStarter : subjectStarter)
+    : ordinaryQuestions[Math.floor(seed / 2) % Math.max(1, ordinaryQuestions.length)] ?? subjectStarter
   const secondaryProblem = useMemo(() => {
     const advanced = subjectDeepChallengeForCourse(course,track,seed+1)
     if(advanced && advanced.prompt!==base?.prompt)return advanced
