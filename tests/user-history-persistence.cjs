@@ -32,7 +32,7 @@ if (!mirror.includes('.from("interview_sessions")') || !mirror.includes('.from("
 if (!mirror.includes('.from("test_results")') || !mirror.includes("fullPaperResults")) {
   throw new Error("Completed full-paper results are not mirrored into structured account history.")
 }
-if (!mirror.includes("/interview|panel/i")) {
+if (!mirror.includes("/interview|panel|gemini live next/i")) {
   throw new Error("Interview history mirror is not broad enough to capture the app's interview modes.")
 }
 if (!naturalInterview.includes("Finish & save") || !naturalInterview.includes("Natural Voice Interview ·")) {
