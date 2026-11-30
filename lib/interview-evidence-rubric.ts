@@ -160,7 +160,7 @@ export function buildInterviewEvidenceProfile(input: {
   const recoveryEvidence = followUpIndexes.filter(index =>
     ["incorrect","vague","partial"].includes(assessments[index-1].classification)
       && (assessments[index].classification==="responsive"||
-        (assessments[index].classification==="partial"&&assessments[index-1].classification!=="partial"))
+        (assessments[index].classification==="partial"&&assessments[index-1].classification!=="partial")))
     .slice(0,2)
     .map(index => ({turnIndex:candidateIndexes[index],quote:snippet(assessments[index].answer),
       reason:"This response followed an interviewer question and received a stronger classification than the earlier attempt. Check whether it repairs the same underlying issue."}))
