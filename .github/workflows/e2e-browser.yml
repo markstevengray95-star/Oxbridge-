@@ -5,6 +5,10 @@ on:
   push:
     branches: [main, production/e2e-rate-limit, production/ci-auth-e2e]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
