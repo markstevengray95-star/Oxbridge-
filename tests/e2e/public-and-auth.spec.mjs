@@ -170,6 +170,35 @@ test.describe("authenticated CI practice smoke", () => {
     await expect(page.getByRole("button", { name: "Build defence" })).toBeEnabled()
   })
 
+  test("interview quick starts preserve the chosen course and keep advanced modes accessible", async ({ page }) => {
+    await signInPractice(page)
+    await page.goto("/study/interviews")
+    await expect(page.getByRole("heading", { name: /start an academic interview/i })).toBeVisible()
+
+    const warmup = page.getByRole("link", { name: /10-minute written warm-up/i })
+    const voice = page.getByRole("link", { name: /10-minute voice practice/i })
+    const mock = page.getByRole("link", { name: /25-minute timed mock/i })
+    await expect(warmup).toBeVisible()
+    await expect(voice).toBeVisible()
+    await expect(mock).toBeVisible()
+
+    const writtenUrl = new URL(await warmup.getAttribute("href"), "http://127.0.0.1:3000")
+    const voiceUrl = new URL(await voice.getAttribute("href"), "http://127.0.0.1:3000")
+    const mockUrl = new URL(await mock.getAttribute("href"), "http://127.0.0.1:3000")
+    expect(writtenUrl.pathname).toBe("/reasoning-interview")
+    expect(writtenUrl.searchParams.get("mock")).toBe("10")
+    expect(voiceUrl.pathname).toBe("/gemini-live-next")
+    expect(voiceUrl.searchParams.get("mock")).toBe("10")
+    expect(mockUrl.searchParams.get("mock")).toBe("25")
+    expect(new Set([writtenUrl.searchParams.get("course"), voiceUrl.searchParams.get("course"), mockUrl.searchParams.get("course")]).size).toBe(1)
+
+    await expect(page.getByRole("radio", { name: /written academic interview/i })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /live voice interview/i })).toBeVisible()
+    await page.getByText("Advanced formats: panel and timed mocks").click()
+    await expect(page.getByRole("radio", { name: /two-academic panel/i })).toBeVisible()
+    await expect(page.getByRole("radio", { name: /timed mock interview/i })).toBeVisible()
+  })
+
   test("practice access reaches Pro preparation but cannot cross School or admin boundaries", async ({ page, context }) => {
     await signInPractice(page)
 

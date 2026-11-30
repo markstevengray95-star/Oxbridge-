@@ -6,11 +6,11 @@ export const noAccess:NavigationAccess={signedIn:false,staff:false,manage:false,
 export const tools:Tool[]=[
   {
     "href": "/interviews",
-    "label": "Interview Hub",
-    "description": "Choose the right interview format",
+    "label": "Start an interview",
+    "description": "Written, voice, panel and timed mocks in one place",
     "keywords": "interview formal ai live voice panel",
     "area": "interviews",
-    "featured": false
+    "featured": true
   },
   {
     "href": "/live-interview",
@@ -18,7 +18,7 @@ export const tools:Tool[]=[
     "description": "Realtime voice interview",
     "keywords": "Gemini audio microphone speaking",
     "area": "interviews",
-    "featured": true
+    "featured": false
   },
   {
     "href": "/natural-ai-interview",
@@ -472,14 +472,14 @@ export const tools:Tool[]=[
     "label": "Reasoning interview",
     "description": "Adaptive academic questioning",
     "area": "interviews",
-    "featured": true
+    "featured": false
   },
   {
     "href": "/full-mock-interview",
     "label": "Full mock interview",
     "description": "Timed interview practice",
     "area": "interviews",
-    "featured": true
+    "featured": false
   },
   {
     "href": "/interview-insights",
@@ -630,7 +630,7 @@ export function searchTools(access:NavigationAccess,query:string){const terms=qu
 /** Task-focused workspaces. Old URLs remain direct entry points. */
 export type WorkspaceGroup={title:string;description:string;hrefs:string[]}
 export const workspaceGroups:Partial<Record<Area,WorkspaceGroup[]>>={
- interviews:[{title:"Practise an interview",description:"Choose voice, written or a timed simulation.",hrefs:["/reasoning-interview","/live-interview","/full-mock-interview","/interview-room","/panel-interview","/ai-interview","/natural-ai-interview","/elevenlabs-interview"]},{title:"Build interview skills",description:"Unseen material, visual reasoning and structured preparation.",hrefs:["/interview-academy","/unseen-lab","/socratic-whiteboard","/technology-rehearsal","/cambridge-interview-day","/mock-day","/mock-week","/interviews"]}],
+ interviews:[{title:"Practise an interview",description:"One place to begin; legacy interview rooms remain available.",hrefs:["/interviews","/reasoning-interview","/live-interview","/full-mock-interview","/interview-room","/panel-interview","/ai-interview","/natural-ai-interview","/elevenlabs-interview"]},{title:"Build interview skills",description:"Unseen material, visual reasoning and structured preparation.",hrefs:["/interview-academy","/unseen-lab","/socratic-whiteboard","/technology-rehearsal","/cambridge-interview-day","/mock-day","/mock-week"]}],
  tests:[{title:"Sit a practice test",description:"Full timed papers and shorter practice.",hrefs:["/full-papers","/test-player","/admissions-challenges","/advanced-practice","/adaptive-paper","/timing-trainer"]},{title:"Improve your results",description:"Target missed questions and check question quality.",hrefs:["/paper-intervention","/question-quality"]}],
  application:[{title:"Plan your application",description:"Course requirements, profile and deadlines.",hrefs:["/requirements","/application-profile","/timeline","/cambridge-assessments","/source-health"]},{title:"Writing and defence",description:"Personal statement, essays and defending your claims.",hrefs:["/personal-statement-map","/essay-tutor","/written-work-vault","/written-work-defence","/essay-comparison","/application-defence"]},{title:"Academic portfolio",description:"Reading, projects and evidence of intellectual interests.",hrefs:["/supercurricular-coach","/evidence-locker","/reading-curriculum","/reading-room","/knowledge-graph","/research-project"]}],
  progress:[{title:"Results and feedback",description:"See saved practice and assess evidence.",hrefs:["/assessment-report","/history","/interview-insights","/interview-feedback","/learning-trajectory","/progress-proof"]},{title:"Improve and revisit",description:"Reasoning replay, missed questions and delayed reviews.",hrefs:["/mistake-dna","/reasoning-replay","/retry-moment"]},{title:"School and support",description:"Assignments, linked teachers and feedback.",hrefs:["/school-classroom","/student/teacher-links","/human-review","/parent-summary"]}],
