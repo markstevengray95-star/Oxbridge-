@@ -8,6 +8,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 const headers = { "Cache-Control":"private, no-store", "Vary":"Cookie" }
 
+async function currentUserId() { return currentSchoolUserId() }
+
 function fail(message:string,status:number) {
   return NextResponse.json({error:message},{status,headers})
 }
@@ -17,7 +19,7 @@ function fail(message:string,status:number) {
  * This endpoint never accepts teacher IDs, school IDs, task URLs or text.
  */
 export async function POST(request:Request) {
-  const actorId = await currentSchoolUserId()
+  const actorId = await currentUserId()
   if (!actorId) return fail("Sign in required.",401)
   if (!hasSupabaseAdminConfig()) return fail("School interventions are not configured.",503)
   if (request.headers.get("origin") !== new URL(request.url).origin) return fail("Invalid request origin.",403)
