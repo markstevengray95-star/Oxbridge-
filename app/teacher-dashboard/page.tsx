@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import {filterTeacherRoster,followUpStudents,teacherViews,type TeacherView} from "@/lib/staff-dashboard"
+import {csvCell} from "@/lib/school/progress"
 
 type Skill = { label?:string;score?:number;status?:string }
 type Student = {
@@ -32,7 +33,6 @@ function lastActive(value:string|null) {
   return date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})
 }
 function activeDuration(value:number){const minutes=Math.floor(Math.max(0,value)/60);return minutes>=60?Math.floor(minutes/60)+"h "+minutes%60+"m":minutes+"m"}
-function csvCell(value:unknown) {return '"'+String(value??"").replaceAll('"','""')+'"'}
 
 export default function TeacherDashboardPage() {
   const [data,setData]=useState<Data|null>(null)
