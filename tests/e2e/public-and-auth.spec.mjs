@@ -281,7 +281,7 @@ test.describe("authenticated CI practice smoke", () => {
     await expect(page.getByRole("combobox",{name:"Assign within cohort"})).toHaveValue(cohortId)
     expect(submissions).toHaveLength(0)
     await page.getByRole("button",{name:"Assign selected intervention"}).click()
-    await expect(page.getByRole("alert")).toContainText("not authorised")
+    await expect(page.locator("#teacher-interventions [role=alert]")).toContainText("not authorised")
     expect(submissions).toHaveLength(1)
     expect(submissions[0]).toEqual({
       studentId,cohortId,interventionId:"interview-baseline",dueAt:null,
