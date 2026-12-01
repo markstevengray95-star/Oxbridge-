@@ -13,7 +13,7 @@ function number(value: unknown) {
   return Number.isFinite(n) ? n : 0
 }
 function latestIso(values: (string | null | undefined)[]) {
-  return values.filter((value):value is string => Boolean(value))
+  return values.filter((value):value is string => Boolean(value) && Number.isFinite(Date.parse(value)))
     .sort((a,b) => Date.parse(b)-Date.parse(a))[0] ?? null
 }
 
@@ -55,7 +55,7 @@ export async function GET() {
     admin.from("interview_sessions").select("user_id,created_at").in("user_id",candidateIds).order("created_at",{ascending:false}).limit(2000),
     admin.from("test_results").select("user_id,accuracy,completed_at").in("user_id",candidateIds).order("completed_at",{ascending:false}).limit(5000),
     admin.from("school_assignment_progress").select("user_id,assignment_id,status,updated_at").in("user_id",candidateIds),
-    admin.from("school_memberships").select("user_id,cohort_id").in("user_id",candidateIds),
+    admin.from("school_memberships").select("user_id,cohort_id,role").in("user_id",candidateIds),
     admin.from("orbits_usage_sessions").select("user_id,active_seconds,last_seen_at,started_at").in("user_id",candidateIds).eq("app","fellow").order("last_seen_at",{ascending:false}).limit(5000),
   ])
   const failed = [seatsResult,profilesResult,intelResult,interviewsResult,testsResult,progressResult,membershipResult].some(x => x.error)
@@ -69,11 +69,16 @@ export async function GET() {
 
   // Only count assignments owned by a member of this school. Other school
   // cohorts which happen to include a student must never appear in this report.
-  const {data:schoolCohorts,error:cohortError} = await admin.from("school_cohorts")
-    .select("id").in("owner_user_id",members)
+  // Only cohorts owned by the school owner or an active school staff member
+  // are considered. Do not include join codes or other schools' cohorts.
+  const cohortOwners = [...new Set([...ownerIds,...staffIds])].filter(id => members.includes(id))
+  const {data:schoolCohorts,error:cohortError} = cohortOwners.length
+    ? await admin.from("school_cohorts").select("id,name,owner_user_id").in("owner_user_id",cohortOwners)
+    : {data:[],error:null}
   if (cohortError) return NextResponse.json({error:"Could not verify school cohort access"},{status:500,headers})
-  const allowedCohorts = new Set((schoolCohorts ?? []).map(x => x.id))
-  const studentMemberships = (membershipResult.data ?? []).filter(x => allowedCohorts.has(x.cohort_id))
+  const cohortById = new Map((schoolCohorts ?? []).map(cohort => [cohort.id,cohort]))
+  const allowedCohorts = new Set(cohortById.keys())
+  const studentMemberships = (membershipResult.data ?? []).filter(row => row.role === "student" && allowedCohorts.has(row.cohort_id))
   const cohortIds = [...new Set(studentMemberships.map(x => x.cohort_id))]
   const assignmentsResult = cohortIds.length ? await admin.from("school_assignments")
     .select("id,cohort_id,target_user_id").in("cohort_id",cohortIds) : {data:[],error:null}
@@ -97,24 +102,31 @@ export async function GET() {
     const completed = (progressResult.data ?? []).filter(p => p.user_id === id && assignedIds.has(p.assignment_id) && p.status === "completed").length
     const interviewEvents = (interviewsResult.data ?? []).filter(i => i.user_id === id)
     const completedTests = (testsResult.data ?? []).filter(t => t.user_id === id)
-    const averageTestAccuracy = completedTests.length ? Math.round(completedTests.reduce((sum,t)=>sum+Math.max(0,Math.min(100,number(t.accuracy))),0)/completedTests.length) : null
+    const testScores = completedTests.map(t => t.accuracy).filter((value):value is number =>
+      typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100)
+    const averageTestAccuracy = testScores.length ? Math.round(testScores.reduce((sum,value)=>sum+value,0)/testScores.length) : null
     const recentProgress = (progressResult.data ?? []).filter(p => p.user_id === id).map(p => p.updated_at)
     const studentUsage = usage.filter(x=>x.user_id===id)
     const lastActiveAt = latestIso([interviewEvents[0]?.created_at,completedTests[0]?.completed_at,...recentProgress,...studentUsage.map(x=>x.last_seen_at||x.started_at)])
     const activeThisWeek = Boolean(lastActiveAt && Date.parse(lastActiveAt)>=weekAgo)
-    const score = number(snapshot.preparationScore)
+    const score = snapshot.preparationScore
+    const validScore = typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= 100
     return {
       userId:id,
       displayName:profile?.display_name || "Student",
       targetCourse:profile?.target_course || null,
       targetUniversity:profile?.target_university || null,
       applicationYear:profile?.application_year || null,
-      preparationScore:score > 0 ? Math.min(100,Math.max(0,score)) : null,
+      preparationScore:validScore ? Math.round(score) : null,
       interviewCount:Math.max(number(snapshot.interviewCount),interviewEvents.length),
       testsCompleted:completedTests.length,
       averageTestAccuracy,
       fullPaperCount:number(snapshot.fullPaperCount),
       essayCount:number(snapshot.essayCount),
+      eligibleCohorts:[...memberships].map(cohortId=>cohortById.get(cohortId))
+        .filter((cohort):cohort is NonNullable<typeof cohort>=>Boolean(cohort))
+        .map(cohort=>({id:cohort.id,name:cohort.name}))
+        .sort((a,b)=>a.name.localeCompare(b.name,"en-GB")),
       assignmentCompleted:completed,
       assignmentTotal:studentAssignments.length,
       assignmentPercent:studentAssignments.length ? Math.round(completed/studentAssignments.length*100) : null,
