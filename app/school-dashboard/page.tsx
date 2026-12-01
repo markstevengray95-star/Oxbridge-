@@ -152,7 +152,7 @@ export default function SchoolDashboardPage() {
             <Badge variant="outline">{trialDone} of {trialSteps.length} steps complete</Badge>
           </div>
           <Progress value={trialDone/trialSteps.length*100} className="mt-4"/>
-          <Button type="button" size="sm" variant="outline" className="mt-3" onClick={()=>{setAssignmentEditorOpen(true);document.getElementById("trial-assignments")?.scrollIntoView({behavior:"smooth",block:"start"})}}>Choose a starter task <ArrowRight/></Button>
+          <Button type="button" size="sm" variant="outline" className="mt-3" disabled={!active} onClick={()=>{setAssignmentEditorOpen(true);document.getElementById("trial-assignments")?.scrollIntoView({behavior:"auto",block:"start"})}}>Choose a starter task <ArrowRight/></Button>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{trialSteps.map((step,index)=>
             <div key={step.id} className="rounded-xl border bg-white p-3">
               <div className="flex items-center justify-between gap-2"><strong className="text-sm">{index+1}. {step.title}</strong><Badge variant={step.complete?"secondary":"outline"}>{step.complete?"Done":"Next"}</Badge></div>
