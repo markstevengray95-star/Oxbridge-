@@ -49,11 +49,11 @@ export const trialTemplates: readonly TrialTemplate[] = [
   },
 ] as const
 
-export function schoolTrialSteps(detail: TrialDetail | null, ownedCount: number): TrialStep[] {
+export function schoolTrialSteps(detail: TrialDetail | null, ownedCount: number, now = Date.now()): TrialStep[] {
   const cohortExists = ownedCount > 0 && detail !== null
   const studentsJoined = Boolean(detail?.students.length)
   const hasAssignment = Boolean(detail?.assignments.length)
-  const completedTasks = detail ? cohortAssignmentSummary(detail, Date.now()).completed : 0
+  const completedTasks = detail ? cohortAssignmentSummary(detail, now).completed : 0
   return [
     {
       id: "cohort", title: "Create a cohort",
