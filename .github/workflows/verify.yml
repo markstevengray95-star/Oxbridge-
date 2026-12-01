@@ -53,6 +53,8 @@ jobs:
         run: npm run test:deep-subject-interviews
       - name: Phase 29 school trial setup and report accuracy checks
         run: npm run test:school-trial
+      - name: Phase 30 teacher analytics and intervention authorisation checks
+        run: npm run test:teacher-interventions
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs

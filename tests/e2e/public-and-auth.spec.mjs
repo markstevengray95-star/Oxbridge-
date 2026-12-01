@@ -248,6 +248,53 @@ test.describe("authenticated CI practice smoke", () => {
     expect(posts).toBe(0)
   })
 
+  test("teacher recommendations select a linked student's intervention without silent creation", async ({ page, request }) => {
+    await signInPractice(page)
+    const studentId="11111111-1111-4111-8111-111111111111"
+    const cohortId="22222222-2222-4222-8222-222222222222"
+    const submissions=[]
+    const progress={
+      organization:{name:"Trial school",role:"teacher"},
+      summary:{assigned:1,activeThisWeek:0,averagePreparation:null,needsFollowUp:1,testsCompleted:0},
+      telemetryStatus:"Recorded platform activity may be incomplete.",
+      students:[{
+        userId:studentId,displayName:"Ava",targetCourse:"Physics",targetUniversity:"Oxford",
+        applicationYear:2027,preparationScore:null,interviewCount:0,fullPaperCount:0,
+        essayCount:0,testsCompleted:0,averageTestAccuracy:null,
+        assignmentCompleted:0,assignmentTotal:0,assignmentPercent:null,
+        currentPriority:null,strongestArea:null,lastActiveAt:null,activeThisWeek:false,
+        recordedActiveSeconds:0,usageSessions:0,
+        eligibleCohorts:[{id:cohortId,name:"Year 12 Physics"}],
+      }],
+    }
+    await page.route("**/api/teacher/progress",route=>route.fulfill({
+      status:200,contentType:"application/json",body:JSON.stringify(progress),
+    }))
+    await page.route("**/api/teacher/interventions",async route=>{
+      submissions.push(JSON.parse(route.request().postData()||"{}"))
+      await route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({error:"Intervention not authorised for this test account."})})
+    })
+    await page.goto("/teacher-dashboard")
+    await expect(page.getByRole("heading",{name:"Your students' preparation progress"})).toBeVisible()
+    await expect(page.getByLabel("Recommended teacher follow-up queue")).toBeVisible()
+    await expect(page.getByText("No valid saved preparation score is available for this account.")).toBeVisible()
+    await expect(page.getByRole("combobox",{name:"Assign within cohort"})).toHaveValue(cohortId)
+    expect(submissions).toHaveLength(0)
+    await page.getByRole("button",{name:"Assign selected intervention"}).click()
+    await expect(page.locator("#teacher-interventions [role=alert]")).toContainText("not authorised")
+    expect(submissions).toHaveLength(1)
+    expect(submissions[0]).toEqual({
+      studentId,cohortId,interventionId:"interview-baseline",dueAt:null,
+    })
+
+    // A synthetic practice cookie does not create a Supabase staff identity.
+    // Browser route mocks must never be mistaken for real write access.
+    const realWrite=await request.post("/api/teacher/interventions",{data:{
+      studentId,cohortId,interventionId:"interview-baseline",
+    }})
+    expect(realWrite.status()).toBe(401)
+  })
+
   test("practice access reaches Pro preparation but cannot cross School or admin boundaries", async ({ page, context }) => {
     await signInPractice(page)
 
