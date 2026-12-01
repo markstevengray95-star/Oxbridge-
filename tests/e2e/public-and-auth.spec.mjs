@@ -199,6 +199,53 @@ test.describe("authenticated CI practice smoke", () => {
     await expect(page.getByRole("radio", { name: /timed mock interview/i })).toBeVisible()
   })
 
+  test("teacher trial checklist, editable starter task and report render safely with mocked owned cohort", async ({ page }) => {
+    await signInPractice(page)
+    const cohort = {
+      id: "cohort-fixture",name: "Year 12 applicants",course: "Physics",join_code: "SCHOOL12",
+      created_at: "2026-11-30T12:00:00Z",
+    }
+    const owned = [{
+      cohort,
+      students: [
+        {userId:"alice",displayName:"Alice",targetCourse:"Physics",targetUniversity:"Oxford",preparationScore:62,updatedAt:"2026-11-30T12:00:00Z",interviewCount:1,fullPaperCount:0,essayCount:0},
+        {userId:"bob",displayName:"Bob",targetCourse:"Physics",targetUniversity:"Cambridge",preparationScore:0,updatedAt:null,interviewCount:0,fullPaperCount:0,essayCount:0},
+      ],
+      assignments: [
+        {id:"group-task",title:"Practice interview",description:"Reason through an unfamiliar problem",href:"/reasoning-interview",created_at:"2026-11-30T12:00:00Z"},
+        {id:"alice-only",title:"Targeted follow-up",description:"Independent transfer problem",href:"/tutor",created_at:"2026-11-30T12:00:00Z",target_user_id:"alice"},
+      ],
+      progress: [
+        {assignment_id:"group-task",user_id:"alice",status:"completed"},
+        {assignment_id:"alice-only",user_id:"alice",status:"completed"},
+        {assignment_id:"alice-only",user_id:"bob",status:"completed"},
+      ],
+    }]
+    let posts=0
+    await page.route("**/api/school", async route => {
+      if(route.request().method()!=="GET"){
+        posts++
+        return route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({error:"Mock denies writes"})})
+      }
+      return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({tier:"school",owned,joined:[]})})
+    })
+    await page.goto("/school-dashboard")
+    await expect(page.getByRole("heading",{name:"Your school trial, step by step"})).toBeVisible()
+    await expect(page.getByText("SCHOOL12")).toBeVisible()
+    await expect(page.getByRole("button",{name:"Copy invitation"})).toBeVisible()
+    await page.getByRole("button",{name:/Trial 1 · Academic interview baseline/}).click()
+    await expect(page.getByPlaceholder("Assignment title")).toHaveValue("Trial 1 · Academic interview baseline")
+    await expect(page.getByPlaceholder("What should students focus on?")).toContainText(/reason/)
+    expect(posts).toBe(0)
+
+    await page.goto("/school-reports")
+    await expect(page.getByRole("heading",{name:"Cohort preparation report"})).toBeVisible()
+    await expect(page.getByText("62%",{exact:true}).first()).toBeVisible()
+    await expect(page.getByText("2 of 3 eligible student-task assignments complete.")).toBeVisible()
+    await expect(page.getByText("Not recorded")).toBeVisible()
+    expect(posts).toBe(0)
+  })
+
   test("practice access reaches Pro preparation but cannot cross School or admin boundaries", async ({ page, context }) => {
     await signInPractice(page)
 
