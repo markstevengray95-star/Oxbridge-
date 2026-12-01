@@ -278,7 +278,7 @@ test.describe("authenticated CI practice smoke", () => {
     await expect(page.getByRole("heading",{name:"Your students' preparation progress"})).toBeVisible()
     await expect(page.getByLabel("Recommended teacher follow-up queue")).toBeVisible()
     await expect(page.getByText("No valid saved preparation score is available for this account.")).toBeVisible()
-    await expect(page.getByText("Year 12 Physics")).toBeVisible()
+    await expect(page.getByRole("combobox",{name:"Assign within cohort"})).toHaveValue(cohortId)
     expect(submissions).toHaveLength(0)
     await page.getByRole("button",{name:"Assign selected intervention"}).click()
     await expect(page.getByRole("alert")).toContainText("not authorised")
