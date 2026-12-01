@@ -60,7 +60,7 @@ test("Starter template selection is deliberate, educationally meaningful and nev
  for(const task of trialTemplates){assert.ok(task.title.length>=12);assert.ok(task.description.length>115)}
  const source=readFileSync(new URL("../app/school-dashboard/page.tsx",import.meta.url),"utf8")
  assert.match(source,/useTrialTemplate\(template\)/)
- assert.match(source,/setTargetId\("")/)
+ assert.match(source,/setTargetId\(""\)/)
  assert.match(source,/Starter task filled in for the whole cohort/)
  assert.match(source,/Create assignment/)
  assert.match(source,/copyStudentInvitation/)
