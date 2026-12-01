@@ -155,13 +155,13 @@ export default function TeacherDashboardPage() {
           </div>
         </section>
 
-        <section id="teacher-roster" className="grid scroll-mt-24 gap-5 xl:grid-cols-[1.45fr_.9fr]">
-          <Card className="fellow-panel"><CardHeader><div className="flex flex-wrap justify-between gap-3"><div><CardTitle className="font-serif text-2xl">School learner accounts</CardTitle><CardDescription>{data.organization.role==="teacher"?"Only students explicitly linked to this teacher account.":"School owner and administrator: students with active school seats."}</CardDescription></div><Button variant="outline" disabled={!students.length} onClick={exportCsv}>Export summary CSV</Button></div></CardHeader>
+        <section id="teacher-roster" className="grid min-w-0 scroll-mt-24 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,.9fr)]">
+          <Card className="fellow-panel min-w-0"><CardHeader><div className="flex flex-wrap justify-between gap-3"><div><CardTitle className="font-serif text-2xl">School learner accounts</CardTitle><CardDescription>{data.organization.role==="teacher"?"Only students explicitly linked to this teacher account.":"School owner and administrator: students with active school seats."}</CardDescription></div><Button variant="outline" disabled={!students.length} onClick={exportCsv}>Export summary CSV</Button></div></CardHeader>
             <CardContent className="space-y-3">
               <div className="flex flex-wrap gap-2" role="group" aria-label="Filter linked student list">{teacherViews.map(item=><button key={item.id} type="button" aria-pressed={view===item.id} onClick={()=>{setView(item.id);setSelectedId("")}} className={"rounded-lg border px-3 py-2 text-xs font-semibold "+(view===item.id?"border-[#397c80] bg-[#e9f1ee] text-[#142d3e]":"bg-white text-slate-600")}>{item.label}</button>)}</div>
               <label className="relative block"><Search className="absolute left-3 top-3 size-4 text-slate-400"/><input className="h-10 w-full rounded-lg border bg-white pl-9 pr-3 text-sm" value={search} onChange={e=>{setSearch(e.target.value);setSelectedId("")}} aria-label="Find a student by name, course or university" placeholder="Search by student, course or university" /></label>
               <p className="text-xs text-slate-600" role="status">Showing {students.length} of {data.students.length} authorised students. CSV exports the current filter.</p>
-              <div className="overflow-x-auto"><table className="w-full min-w-[670px] text-left text-sm">
+              <div className="min-w-0 max-w-full overflow-x-auto"><table className="w-full min-w-[670px] text-left text-sm">
                 <thead><tr className="border-b text-xs uppercase tracking-wide text-slate-500"><th className="p-3">Student</th><th className="p-3">Preparation</th><th className="p-3">Practice</th><th className="p-3">Assigned tasks</th><th className="p-3">Last activity</th></tr></thead>
                 <tbody>{students.map(s=><tr key={s.userId} className={`border-b hover:bg-slate-50 ${selected?.userId===s.userId?"bg-[#e9f1ee]":""}`}>
                   <td className="p-3"><button type="button" aria-pressed={selected?.userId===s.userId} onClick={()=>selectStudent(s.userId)} className="text-left font-semibold text-[#326d71] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2">{s.displayName}</button><p className="mt-1 text-xs text-slate-500">{s.targetCourse||"Course not set"}</p></td>
@@ -175,11 +175,11 @@ export default function TeacherDashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="fellow-panel"><CardHeader><CardTitle className="font-serif text-2xl">Student progress detail</CardTitle><CardDescription>Choose a student from the list.</CardDescription></CardHeader><CardContent>{selected?<div className="space-y-5">
+          <Card className="fellow-panel relative min-w-0"><CardHeader><CardTitle className="font-serif text-2xl">Student progress detail</CardTitle><CardDescription>Choose a student from the list.</CardDescription></CardHeader><CardContent className="min-w-0">{selected?<div className="relative min-w-0 space-y-5">
             <div><h2 className="text-xl font-bold">{selected.displayName}</h2><p className="text-sm text-slate-500">{selected.targetUniversity||"University not selected"} · {selected.targetCourse||"Course not set"} {selected.applicationYear?(`· ${selected.applicationYear}`):""}</p></div>
             <div className="fellow-soft p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#234754]">Preparation score</p><p className="mt-2 font-serif text-3xl font-bold">{selected.preparationScore===null?"No baseline yet":selected.preparationScore+"%"}</p>{selected.preparationScore!==null&&<Progress className="mt-3" value={selected.preparationScore}/>}</div>
             <div className="space-y-2 text-sm"><p><strong>Current priority:</strong> {selected.currentPriority?.label||"Building a baseline"}</p><p><strong>Strongest area:</strong> {selected.strongestArea?.label||"Not enough evidence yet"}</p><p><strong>Interviews:</strong> {selected.interviewCount}</p><p><strong>Practice tests completed:</strong> {selected.testsCompleted}</p><p><strong>Average test accuracy:</strong> {selected.averageTestAccuracy===null?"No recorded tests":selected.averageTestAccuracy+"%"}</p><p><strong>Full papers:</strong> {selected.fullPaperCount}</p><p><strong>Essays:</strong> {selected.essayCount}</p><p><strong>School assignments:</strong> {selected.assignmentCompleted} of {selected.assignmentTotal} complete</p><p><strong>Last recorded activity:</strong> {lastActive(selected.lastActiveAt)}</p><p><strong>Instrumented activity:</strong> {activeDuration(selected.recordedActiveSeconds||0)} across {selected.usageSessions||0} sessions</p></div><Button asChild className="w-full"><Link href={"/teacher-student-progress?studentId="+encodeURIComponent(selected.userId)}><BookOpenCheck/>View saved tests, transcripts & activity</Link></Button>
-            <section id="teacher-interventions" aria-label="Individual intervention planning" className="fellow-soft scroll-mt-24 space-y-3 p-4">
+            <section id="teacher-interventions" aria-label="Individual intervention planning" className="fellow-soft relative isolate z-10 min-w-0 scroll-mt-24 space-y-3 p-4">
               <div><h3 className="text-base font-semibold">Personalised follow-up</h3><p className="mt-1 text-xs text-slate-600">Select one suggested action. Review the evidence and the cohort before assigning anything. Suggestions cannot replace teacher judgement.</p></div>
               <div className="space-y-2">{recommendations.map(item=>
                 <div key={item.id} className="rounded-lg border bg-white p-3">
@@ -205,7 +205,7 @@ export default function TeacherDashboardPage() {
                       onChange={event=>setInterventionDue(event.target.value)}/>
                   </label>
                   {pickedIntervention&&<p className="text-xs leading-5 text-slate-600">Student task: {pickedIntervention.description} A short academic reflection is required to mark the task complete.</p>}
-                  <Button type="button" className="w-full" disabled={interventionBusy||!pickedIntervention||!pickedCohort}
+                  <Button type="button" className="relative z-20 w-full touch-manipulation" disabled={interventionBusy||!pickedIntervention||!pickedCohort}
                     onClick={()=>void createIntervention()}>{interventionBusy?"Assigning…":"Assign selected intervention"}</Button>
                 </>:
                 <p className="text-xs text-slate-600">This student has not joined an eligible school cohort yet. Ask the school owner to create a cohort and share its joining code before setting intervention work.</p>}
