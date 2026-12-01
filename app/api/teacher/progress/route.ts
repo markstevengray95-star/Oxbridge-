@@ -13,7 +13,7 @@ function number(value: unknown) {
   return Number.isFinite(n) ? n : 0
 }
 function latestIso(values: (string | null | undefined)[]) {
-  return values.filter((value):value is string => Boolean(value) && Number.isFinite(Date.parse(value)))
+  return values.filter((value):value is string => typeof value === "string" && Number.isFinite(Date.parse(value)))
     .sort((a,b) => Date.parse(b)-Date.parse(a))[0] ?? null
 }
 
