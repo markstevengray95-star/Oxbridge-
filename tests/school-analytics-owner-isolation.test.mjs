@@ -29,6 +29,6 @@ test("only eligible assignments can count as completed",()=>{
 })
 test("failed data reads fail closed rather than silently producing empty records",()=>{
  assert.match(route,/School records could not be verified/)
- assert.match(route,/privateJson\(\{error:"School records could not be verified"\},503\)/)
+ assert.match(route,/privateJson\(\{error:"School records could not be verified"\},\s*503\)/)
  assert.match(route,/if\(profilesResult\.error\|\|intelligenceResult\.error\|\|usageResult\.error/)
 })

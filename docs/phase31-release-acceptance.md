@@ -8,6 +8,9 @@
 - Use the existing tested spreadsheet-formula-safe CSV cell encoder for the School Overview download. Do not export tutor transcripts or free-text reflections from this overview.
 - Register deterministic regression checks in GitHub Verify and the Vercel prebuild.
 
+## Newly discovered dependency blocker
+The 2 December locked production-dependency audit flagged ws 8.21.0 with GHSA-37g9-w4hg-h9qr. The proposed manifest override and locked resolution pin ws 8.23.1 (fixed series). The patch is **not verified or released** until `npm ci --legacy-peer-deps`, `npm audit --omit=dev --audit-level=high`, full browser tests and Vercel preview pass on the same commit. Do not use `npm audit fix --force` without reviewing the broad dependency changes.
+
 ## Release gates
 1. **Source/CI:** Verify app, Security audit, Browser E2E, npm production dependency audit and a type-aware Next.js build all succeed on the precise PR head.
 2. **Preview:** Vercel preview is READY on the exact validated commit, then inspect desktop/mobile teacher, student and admin journeys.

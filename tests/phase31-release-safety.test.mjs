@@ -18,6 +18,14 @@ test("only genuinely recorded 0–100% numbers count as academic evidence", () =
   assert.equal(averageRecordedPreparation([null, 75, 150, -1]), 75)
 })
 
+test("production WebSocket client pins the patched ws release in manifest and lockfile", () => {
+  const manifest = JSON.parse(read("package.json"))
+  const lock = JSON.parse(read("package-lock.json"))
+  assert.equal(manifest.overrides.ws, "8.23.1")
+  assert.equal(lock.packages["node_modules/ws"].version, "8.23.1")
+  assert.match(lock.packages["node_modules/ws"].integrity, /^sha512-/)
+})
+
 test("analytics returns private no-store responses on success and every denial", () => {
   const route = read("app/api/school/analytics/route.ts")
   assert.match(route, /dynamic = "force-dynamic"/)
