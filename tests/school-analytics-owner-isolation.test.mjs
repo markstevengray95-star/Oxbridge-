@@ -12,8 +12,8 @@ test("owned cohort scope is checked before reading related learner assignments",
  const assignments=route.indexOf('.in("cohort_id",cohortIds)',owner)
  assert.ok(owner>=0)
  assert.ok(assignments>owner)
- assert.match(route,/if\(cohortError\)return NextResponse\.json/)
- assert.match(route,/if\(assignmentLookup\.error\)return NextResponse\.json/)
+ assert.match(route,/if\(cohortError\)return privateJson/)
+ assert.match(route,/if\(assignmentLookup\.error\)return privateJson/)
 })
 test("queries for school membership and assignment progress use verified identifiers",()=>{
  assert.match(route,/school_memberships"\).*?\.in\("user_id",userIds\)\.in\("cohort_id",cohortIds\)/s)
