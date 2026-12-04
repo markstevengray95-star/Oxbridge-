@@ -6,7 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "install:ci": "npm install --legacy-peer-deps",
+    "install:ci": "npm ci --legacy-peer-deps",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -33,7 +33,7 @@
     "test:interview-voice-phase8": "node --experimental-strip-types --test tests/interview-voice-phase8.test.mjs",
     "test:interview-voice-phase9": "node --experimental-strip-types --test tests/interview-voice-phase9.test.mjs",
     "test:interview-voice-phase10": "node --experimental-strip-types --test tests/interview-voice-phase10.test.mjs",
-    "prebuild": "npm run test:interview-voice-phase10 && npm run test:interview-voice-phase9 && npm run test:interview-voice-phase8 && npm run test:interview-voice-phase7 && npm run test:interview-voice-phase6 && npm run test:full-mock-interviews && npm run test:interview-voice-phase5 && npm run test:interview-voice-phase4 && npm run test:interview-voice-phase3 && npm run test:live-conversation && npm run test:interview-voice-phase2 && npm run test:interview-voice-phase1 && npm run test:academic-coach && npm run test:exam-session-quality && npm run test:interview-realism-phase13 && npm run test:assessment-intelligence && npm run test:schools-pathways && npm run test:navigation && npm run test:student-home && npm run test:consolidation && npm run test:interview-launch && npm run test:interview-start && npm run test:marking-calibration && npm run test:deep-subject-interviews && npm run test:school-trial && npm run test:teacher-interventions && npm run test:interview-finish && npm run test:unified-progress && npm run test:admissions-centre && npm run test:academic-design && npm run test:staff-dashboard && npm run test:school-analytics-isolation && npm run test:phase31-release-safety",
+    "prebuild": "npm run test:interview-voice-phase10 && npm run test:interview-voice-phase9 && npm run test:interview-voice-phase8 && npm run test:interview-voice-phase7 && npm run test:interview-voice-phase6 && npm run test:full-mock-interviews && npm run test:interview-voice-phase5 && npm run test:interview-voice-phase4 && npm run test:interview-voice-phase3 && npm run test:live-conversation && npm run test:interview-voice-phase2 && npm run test:interview-voice-phase1 && npm run test:academic-coach && npm run test:exam-session-quality && npm run test:interview-realism-phase13 && npm run test:assessment-intelligence && npm run test:schools-pathways && npm run test:navigation && npm run test:student-home && npm run test:consolidation && npm run test:interview-launch && npm run test:interview-start && npm run test:marking-calibration && npm run test:deep-subject-interviews && npm run test:school-trial && npm run test:teacher-interventions && npm run test:interview-finish && npm run test:unified-progress && npm run test:admissions-centre && npm run test:academic-design && npm run test:staff-dashboard && npm run test:school-analytics-isolation && npm run test:phase31-release-safety && npm run test:phase32-security",
     "test:exam-session-quality": "node --experimental-strip-types --test tests/exam-session-quality.test.mjs",
     "test:interview-realism-phase13": "node --experimental-strip-types --test tests/interview-realism-phase13.test.mjs",
     "test:assessment-intelligence": "node --experimental-strip-types --test tests/assessment-intelligence.test.mjs",
@@ -53,7 +53,8 @@
     "test:academic-design": "node --experimental-strip-types --test tests/phase23-academic-design.test.mjs",
     "test:staff-dashboard": "node --experimental-strip-types --test tests/phase24-staff-dashboards.test.mjs",
     "test:school-analytics-isolation": "node --experimental-strip-types --test tests/school-analytics-owner-isolation.test.mjs",
-    "test:phase31-release-safety": "node --experimental-strip-types --test tests/phase31-release-safety.test.mjs"
+    "test:phase31-release-safety": "node --experimental-strip-types --test tests/phase31-release-safety.test.mjs",
+    "test:phase32-security": "node --experimental-strip-types --test tests/phase32-security.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -26,7 +26,7 @@ jobs:
           node-version: "22.13"
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Free full-access and checkout safety checks
         run: node tests/free-full-access.cjs
@@ -57,6 +57,8 @@ jobs:
         run: npm run test:teacher-interventions
       - name: Phase 31 school analytics privacy and release evidence checks
         run: npm run test:phase31-release-safety
+      - name: Phase 32 AI abuse protection and baseline security checks
+        run: npm run test:phase32-security
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs
