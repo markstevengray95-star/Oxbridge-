@@ -59,6 +59,8 @@ jobs:
         run: npm run test:phase31-release-safety
       - name: Phase 32 AI abuse protection and baseline security checks
         run: npm run test:phase32-security
+      - name: Security dependency remediation checks
+        run: npm run test:dependency-security
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs

@@ -25,3 +25,10 @@
 - [ ] Verify Supabase backups can restore to a separate environment without touching production and obtain an independent security assessment before wider rollout.
 
 **Decision:** Phase 32 code and automated tests can be merged after green CI; broader school/under-18 launch remains NO-GO until independent human and governance checks are complete.
+
+## Security follow-up — 4 December 2026
+- Pinned audited fixes: cross-spawn 7.1.0 (Windows command injection), react-server-dom-webpack 19.2.9 (RSC remote code execution), Vite 8.3.3 (launch-editor related path), undici 7.30.1 (EventSource resource exhaustion). Updated React and React DOM to matching 19.2.9 versions, Rolldown to 1.2.11 and **all** optional native bindings to the same release.
+- All tarball SRI digests were obtained from the official npm registry metadata, with signature-bearing registry package records. No dependency vulnerability was waived.
+- Added a blocking high/critical audit for the **entire** dependency tree, retaining a non-blocking view of moderate advisories. Merge only after locked install, all three workflows and exact preview succeed.
+- Branch protection remains unconfigured: GitHub reported `main.protected=false` and the connected integration returned 403 to the branch protection API. Needs manual repository settings access or a different authorized admin integration; source commits cannot enforce it.
+- No claim of full PR #83 supersession, real-audio reliability, backup restoration, independent pen testing or Children's Code/DPIA sign-off.
