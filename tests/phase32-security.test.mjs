@@ -76,3 +76,10 @@ test("verification and browser jobs use deterministic locked installs", () => {
   assert.match(verify, /npm run test:phase32-security/)
   assert.match(read("package.json"), /"test:phase32-security"/)
 })
+
+test("repository ignores local credentials, temporary build files and browser artifacts", () => {
+  const ignore = read(".gitignore")
+  for (const rule of [".env*", "!.env.example", "node_modules/", ".next/", ".vercel/", "test-results/", "playwright-report/"]) {
+    assert.ok(ignore.split(/\r?\n/).includes(rule), `Missing ignore rule ${rule}`)
+  }
+})
