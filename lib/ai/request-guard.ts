@@ -1,4 +1,5 @@
 import { createAdminClient, hasSupabaseAdminConfig } from "@/lib/supabase/admin"
+import { anonymousAiActor } from "@/lib/ai/guard-identity"
 
 type AccessTier = "anonymous" | "free" | "pro" | "school" | "practice" | "admin"
 
@@ -30,6 +31,9 @@ const AI_ROUTE_PREFIXES = [
   "/api/personal-tutor",
   "/api/personalised-question",
   "/api/question-mutate",
+  "/api/question-verify",
+  "/api/extract-written-work",
+  "/api/targeted-practice",
   "/api/written-work-defence",
 ]
 
@@ -46,26 +50,6 @@ export function aiScopeForPath(pathname: string) {
   return AI_ROUTE_PREFIXES.find(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`)) ?? null
 }
 
-function firstHeaderValue(value: string | null) {
-  return value?.split(",")[0]?.trim() || ""
-}
-
-async function sha256(value: string) {
-  const bytes = new TextEncoder().encode(value)
-  const digest = await crypto.subtle.digest("SHA-256", bytes)
-  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("")
-}
-
-async function anonymousActor(headers: Headers) {
-  const forwarded = firstHeaderValue(headers.get("x-forwarded-for"))
-  const real = firstHeaderValue(headers.get("x-real-ip"))
-  const connecting = firstHeaderValue(headers.get("cf-connecting-ip"))
-  const address = connecting || forwarded || real || "unknown"
-  const agent = headers.get("user-agent")?.slice(0, 160) || "unknown"
-  const salt = process.env.AI_RATE_LIMIT_SALT || "scholarbridge-anonymous-rate-limit"
-  return `anon:${(await sha256(`${salt}|${address}|${agent}`)).slice(0, 32)}`
-}
-
 export async function guardAiRequest(input: {
   pathname: string
   headers: Headers
@@ -80,7 +64,7 @@ export async function guardAiRequest(input: {
   }
 
   const policy = POLICY[input.tier]
-  const actorKey = input.userId ? `user:${input.userId}` : await anonymousActor(input.headers)
+  const actorKey = input.userId ? `user:${input.userId}` : await anonymousAiActor(input.headers)
   const leaseId = crypto.randomUUID()
   const admin = createAdminClient()
   const { data, error } = await admin.rpc("guard_ai_request", {
@@ -94,7 +78,7 @@ export async function guardAiRequest(input: {
   })
 
   if (error) {
-    console.error("AI request guard failed", { scope, code: error.code, message: error.message })
+    console.error("AI request guard failed", { scope, code: error.code })
     return { allowed: false, reason: "guard_unavailable", retryAfterSeconds: 10, burstRemaining: 0, hourRemaining: 0, scope }
   }
 
