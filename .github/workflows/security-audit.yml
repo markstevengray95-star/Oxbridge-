@@ -27,8 +27,11 @@ jobs:
       - name: Verify clean locked install
         run: npm ci --legacy-peer-deps
 
-      - name: Report all dependency advisories
+      - name: Report non-blocking moderate advisories
         continue-on-error: true
+        run: npm audit --audit-level=moderate
+
+      - name: Block high or critical dependency vulnerabilities including build tooling
         run: npm audit --audit-level=high
 
       - name: Block high or critical production vulnerabilities
