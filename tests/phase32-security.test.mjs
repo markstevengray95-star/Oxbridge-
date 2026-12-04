@@ -70,7 +70,16 @@ test("verification and browser jobs use deterministic locked installs", () => {
   const browser = read(".github/workflows/e2e-browser.yml")
   assert.match(verify, /run: npm ci --legacy-peer-deps/)
   assert.match(browser, /run: npm ci --legacy-peer-deps/)
+  const vercel = JSON.parse(read("vercel.json"))
+  assert.equal(vercel.installCommand, "npm ci --legacy-peer-deps")
   assert.doesNotMatch(verify, /run: npm install --legacy-peer-deps/)
   assert.match(verify, /npm run test:phase32-security/)
   assert.match(read("package.json"), /"test:phase32-security"/)
+})
+
+test("repository ignores local credentials, temporary build files and browser artifacts", () => {
+  const ignore = read(".gitignore")
+  for (const rule of [".env*", "!.env.example", "node_modules/", ".next/", ".vercel/", "test-results/", "playwright-report/"]) {
+    assert.ok(ignore.split(/\r?\n/).includes(rule), `Missing ignore rule ${rule}`)
+  }
 })

@@ -7,7 +7,8 @@
 2. Anonymous budget identity uses Vercel's platform-forwarded IP only on Vercel, never a caller-controlled user-agent or alternative proxy header. Missing/invalid identity falls back to a shared conservative bucket. Identity remains hashed with a server-side salt.
 3. Provider error objects are no longer sent to production logs by the shared Orbits inbound-email webhook or the AI limiter.
 4. A limited Content Security Policy adds `frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests`, while retaining the existing framing and microphone headers. This does **not** claim a full script/style allowlist CSP.
-5. GitHub verification and browser CI use the committed lockfile with `npm ci`; Phase 32 regression checks run in verification and Vercel prebuild.
+5. GitHub verification, browser CI and Vercel builds use the committed lockfile with `npm ci`; Phase 32 regression checks run in verification and Vercel prebuild.
+6. The repository ignores local .env credentials, dependencies, build output and browser traces by default. Existing Git history has not been independently scanned or rewritten.
 
 ## October security PR #83 reconciliation
 - **Already present on main:** owner-filtered school cohort and assignment queries, explicit failure handling, private/no-store responses, tests for owner isolation and accurate completion. Do not overwrite this newer logic with the old PR.

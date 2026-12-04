@@ -1,0 +1,13 @@
+# Local configuration, credentials and runtime files
+.env*
+!.env.example
+node_modules/
+.next/
+dist/
+.vercel/
+.sites-runtime/
+*.log
+*.tsbuildinfo
+test-results/
+playwright-report/
+supabase/.temp/
