@@ -55,6 +55,8 @@ jobs:
         run: npm run test:school-trial
       - name: Phase 30 teacher analytics and intervention authorisation checks
         run: npm run test:teacher-interventions
+      - name: Phase 31 school analytics privacy and release evidence checks
+        run: npm run test:phase31-release-safety
 
       - name: Non-admin AI access regression checks
         run: node tests/non-admin-ai-access.cjs

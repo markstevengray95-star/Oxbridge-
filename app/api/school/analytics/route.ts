@@ -2,9 +2,14 @@ import { NextResponse } from "next/server"
 import { createAdminClient, hasSupabaseAdminConfig } from "@/lib/supabase/admin"
 import { createClient } from "@/lib/supabase/server"
 import { monthStartIso } from "@/lib/billing/plans"
+import { averageRecordedPreparation, recordedPreparationScore } from "@/lib/school/analytics-evidence"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
+// All responses, including denials, may relate to a private school account.
+const privateJson = (body: unknown, status = 200) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } })
 
 type Skill = { label?: string; score?: number; status?: string }
 
@@ -23,8 +28,8 @@ export async function GET() {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   const userId = typeof data?.claims?.sub === "string" ? data.claims.sub : ""
-  if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 })
-  if (!hasSupabaseAdminConfig()) return NextResponse.json({ error: "School analytics is not configured" }, { status: 503 })
+  if (!userId) return privateJson({ error: "Sign in required" }, 401)
+  if (!hasSupabaseAdminConfig()) return privateJson({ error: "School analytics is not configured" }, 503)
 
   const admin = createAdminClient()
   const { data: organization } = await admin
@@ -33,7 +38,7 @@ export async function GET() {
     .eq("owner_user_id", userId)
     .maybeSingle()
 
-  if (!organization) return NextResponse.json({ error: "School owner access required" }, { status: 403 })
+  if (!organization) return privateJson({ error: "School owner access required" }, 403)
 
   const { data: members } = await admin
     .from("school_organization_members")
@@ -43,19 +48,19 @@ export async function GET() {
 
   const userIds = (members ?? []).map(member => member.user_id)
   if (!userIds.length) {
-    return NextResponse.json({ organization, summary: { seatsUsed: 0, seatsRemaining: organization.seat_limit, extraSeats: Math.max(0, organization.seat_limit - 5), averagePreparation: 0, activeThisWeek: 0, assignmentCompletion: 0, geminiMinutesThisMonth: 0 }, members: [] })
+    return privateJson({ organization, summary: { seatsUsed: 0, seatsRemaining: organization.seat_limit, extraSeats: Math.max(0, organization.seat_limit - 5), averagePreparation: null, activeThisWeek: 0, assignmentCompletion: 0, geminiMinutesThisMonth: 0 }, members: [] })
   }
 
   // A learner can join cohorts at multiple schools. Service-role analytics
   // must never derive school scope from every cohort the learner belongs to.
   const {data:ownedCohorts,error:cohortError}=await admin.from("school_cohorts")
     .select("id").eq("owner_user_id",organization.owner_user_id)
-  if(cohortError)return NextResponse.json({error:"School scope could not be verified"},{status:503})
+  if(cohortError)return privateJson({error:"School scope could not be verified"}, 503)
   const cohortIds=(ownedCohorts??[]).map(row=>row.id)
   const assignmentLookup=cohortIds.length
     ?await admin.from("school_assignments").select("id,cohort_id,target_user_id").in("cohort_id",cohortIds)
     :{data:[] as Array<{id:string;cohort_id:string;target_user_id:string|null}>,error:null}
-  if(assignmentLookup.error)return NextResponse.json({error:"Assignment scope could not be verified"},{status:503})
+  if(assignmentLookup.error)return privateJson({error:"Assignment scope could not be verified"}, 503)
   const assignmentRows=assignmentLookup.data??[]
   const assignmentIds=assignmentRows.map(row=>row.id)
 
@@ -72,7 +77,7 @@ export async function GET() {
   ])
 
   if(profilesResult.error||intelligenceResult.error||usageResult.error||cohortMembershipResult.error||progressResult.error)
-    return NextResponse.json({error:"School records could not be verified"},{status:503})
+    return privateJson({error:"School records could not be verified"}, 503)
   const profiles = profilesResult.data ?? []
   const intelligenceRows = intelligenceResult.data ?? []
   const usageRows = usageResult.data ?? []
@@ -103,7 +108,7 @@ export async function GET() {
     const latestProgress = latestIso(userProgress.map(row => row.updated_at))
     const lastActiveAt = latestIso([intelligence?.updated_at, profile?.updated_at, latestUsage, latestProgress])
     const authUser = await admin.auth.admin.getUserById(member.user_id)
-    const preparationScore = numberValue(snapshot.preparationScore)
+    const preparationScore = recordedPreparationScore(snapshot.preparationScore)
 
     return {
       userId: member.user_id,
@@ -130,17 +135,16 @@ export async function GET() {
     }
   }))
 
-  const preparationValues = memberRows.map(member => member.preparationScore).filter(score => score > 0)
   const totalAssignments = memberRows.reduce((total, member) => total + member.assignmentTotal, 0)
   const completedAssignments = memberRows.reduce((total, member) => total + member.assignmentCompleted, 0)
 
-  return NextResponse.json({
+  return privateJson({
     organization,
     summary: {
       seatsUsed: memberRows.length,
       seatsRemaining: Math.max(0, organization.seat_limit - memberRows.length),
       extraSeats: Math.max(0, organization.seat_limit - 5),
-      averagePreparation: preparationValues.length ? Math.round(preparationValues.reduce((a, b) => a + b, 0) / preparationValues.length) : 0,
+      averagePreparation: averageRecordedPreparation(memberRows.map(member => member.preparationScore)),
       activeThisWeek: memberRows.filter(member => member.activeThisWeek).length,
       assignmentCompletion: totalAssignments ? Math.round(completedAssignments / totalAssignments * 100) : 0,
       geminiMinutesThisMonth: memberRows.reduce((total, member) => total + member.geminiMinutesThisMonth, 0),
